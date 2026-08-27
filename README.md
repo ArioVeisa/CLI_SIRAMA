@@ -9,10 +9,9 @@ CLI ringan buat melihat alur validasi registrasi dan data KRS akun SIRAMA sendir
 - Lihat status registrasi, arsip KRS, dan log proses.
 - Lihat daftar mata kuliah per tingkat dalam tabel terminal.
 - Preview mata kuliah terpilih dan total SKS.
-- Buka halaman **Siap Registrasi** di browser.
+- Buka halaman Mata Kuliah SIRAMA di browser.
 - Tambah atau hapus mata kuliah sebelum status **Siap Registrasi**.
-
-CLI tidak menjalankan aksi final **Siap Registrasi**. Aksi itu tetap dilakukan lewat UI SIRAMA.
+- Ajukan **Siap Registrasi** setelah konfirmasi eksplisit.
 
 ## Tampilan
 
@@ -70,7 +69,8 @@ history -d $((HISTCMD-1))
 2. Status
 3. Arsip KRS
 4. Log proses
-5. Siap Registrasi (web)
+5. Siap Registrasi
+6. Buka Mata Kuliah di web
 0. Keluar
 ```
 
@@ -92,7 +92,17 @@ x 0              Hapus mata kuliah terpilih nomor 0
 
 Setiap tambah/hapus meminta konfirmasi `y` sebelum request dikirim. Saat status sudah **Siap Registrasi**, CLI menampilkan warning dan menyembunyikan perintah edit.
 
-Menu `5` membuka:
+### Siap Registrasi
+
+Menu `5` menampilkan preview MK terpilih, lalu meminta teks konfirmasi persis:
+
+```text
+Ketik SIAP untuk mengunci pilihan MK: SIAP
+```
+
+Setelah itu CLI mengirim `PUT` Siap Registrasi dan mengecek status proses. Aksi ini mengunci pilihan MK dan mengajukan KRS ke dosen wali. Jika status sudah Siap Registrasi, tidak ada request dikirim.
+
+Menu `6` membuka:
 
 ```text
 https://sirama.telkomuniversity.ac.id/registration/courses

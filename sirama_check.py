@@ -143,6 +143,26 @@ def course_menu(token, profile):
             print(f"{RED}Gunakan 1-4, p, d <nomor>, a <nomor>, x <nomor>, atau b.{RESET}")
 
 
+def ready_registration(token, profile):
+    nim = profile["numberid"]
+    _, registration = get_json(f"{READ}/7dc8250cfb0ce8cdf2fde9d39c0be1ce45dcf33d/", token)
+    if registration.get("registration_2_data", {}).get("course_selection") == "SUDAH":
+        print(f"{RED}Sudah Siap Registrasi. Tidak ada aksi yang dikirim.{RESET}")
+        return
+    _, selected = get_json(f"{READ}/87ec6ce42c5f860413f696957c33d9f3ee70acf2/", token)
+    preview_courses(selected)
+    print(f"{RED}{BOLD}Aksi ini mengunci pilihan MK dan mengajukan KRS ke dosen wali.{RESET}")
+    if input("Ketik SIAP untuk mengunci pilihan MK: ").strip() != "SIAP":
+        print("Dibatalkan.")
+        return
+    url = f"{BASE}/trans/api/transaction/6d27fa7697cf55942e60e4cb2fe775ec3c0d6279/{nim}"
+    status, body = request(url, token, "PUT")
+    print(f"{GREEN if status == 200 else RED}[{'OK' if status == 200 else 'GAGAL'}]{RESET} HTTP {status}: {body[:300]}")
+    if status == 200:
+        check_url = f"{FILTER}/753c920736288c946f9d646408d1d5a5a04afced/"
+        check_status, check_body = request(check_url, token)
+        print(f"Status proses: HTTP {check_status}  {check_body[:500]}")
+
 def status_menu(token, nim):
     status, data = get_json(f"{READ}/7dc8250cfb0ce8cdf2fde9d39c0be1ce45dcf33d/", token)
     if status == 200:
@@ -156,7 +176,7 @@ def status_menu(token, nim):
 def menu(token, profile):
     nim = profile["numberid"]
     while True:
-        print(f"\n{BOLD}{BLUE}===== MENU REGISTRASI ====={RESET}\n1. Mata kuliah\n2. Status\n3. Arsip KRS\n4. Log proses\n5. Siap Registrasi (web)\n0. Keluar")
+        print(f"\n{BOLD}{BLUE}===== MENU REGISTRASI ====={RESET}\n1. Mata kuliah\n2. Status\n3. Arsip KRS\n4. Log proses\n5. Siap Registrasi\n6. Buka Mata Kuliah di web\n0. Keluar")
         choice = input("Pilih: ").strip()
         if choice == "0": return
         if choice == "1": course_menu(token, profile)
@@ -169,6 +189,8 @@ def menu(token, profile):
             print(f"\n{BOLD}Log proses:{RESET}")
             for row in data: print(f"{row['process']:<8} {row.get('subject', '-')}" )
         elif choice == "5":
+            ready_registration(token, profile)
+        elif choice == "6":
             url = "https://sirama.telkomuniversity.ac.id/registration/courses"
             webbrowser.open(url)
             print(f"Membuka: {url}")

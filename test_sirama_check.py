@@ -26,3 +26,6 @@ assert 'def add_course(' in source
 assert 'def delete_course(' in source
 assert 'course_selection") != "SUDAH"' in source
 assert 'Tambah/hapus hanya aktif sebelum Siap Registrasi.' in source
+assert 'def ready_registration(' in source
+assert 'Ketik SIAP untuk mengunci pilihan MK' in source
+assert '6d27fa7697cf55942e60e4cb2fe775ec3c0d6279' in source
