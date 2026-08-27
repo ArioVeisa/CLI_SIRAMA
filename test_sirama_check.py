@@ -22,3 +22,7 @@ assert 'preview_courses(selected)' in source
 assert 'MK tersedia' in source
 assert 'NO  KODE' in source
 assert '"─" * width' in source
+assert 'def add_course(' in source
+assert 'def delete_course(' in source
+assert 'course_selection") != "SUDAH"' in source
+assert 'Tambah/hapus hanya aktif sebelum Siap Registrasi.' in source

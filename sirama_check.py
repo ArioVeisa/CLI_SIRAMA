@@ -88,8 +88,23 @@ def preview_courses(selected):
     print_courses(f"MK terpilih — {total} SKS", selected)
 
 
+def confirm(action, course):
+    print(f"{BOLD}{action}:{RESET} {course['subject_code']} — {course['subject_name']} ({course['class']})")
+    return input("Lanjut? [y/N]: ").strip().lower() == "y"
+
+def add_course(token, nim, course):
+    if not confirm("Tambah MK", course): return
+    status, body = request(f"{BASE}/trans/api/transaction/20f11ee4d4672f5dbf3b219c96b33c50f630819b", token, "POST", {"studentid": nim, "courseid": course["courseid"]})
+    print(f"{GREEN if status == 200 else RED}[{'OK' if status == 200 else 'GAGAL'}]{RESET} HTTP {status}: {body[:300]}")
+
+def delete_course(token, nim, course):
+    if not confirm("Hapus MK", course): return
+    url = f"{BASE}/trans/api/transaction/05d8af8b7a6a9b1a1a16be2841ec0152c8e6ec31/{course['registrationid']}/{nim}/1"
+    status, body = request(url, token, "DELETE")
+    print(f"{GREEN if status == 200 else RED}[{'OK' if status == 200 else 'GAGAL'}]{RESET} HTTP {status}: {body[:300]}")
+
 def course_menu(token, profile):
-    program = profile["studyprogramid"]
+    nim, program = profile["numberid"], profile["studyprogramid"]
     level = "3"
     while True:
         status, available = get_json(f"{READ}/d6c09f330d8af5c7d63f64d2c251498fbdfed81d/{program}/{level}", token)
@@ -97,10 +112,16 @@ def course_menu(token, profile):
         if status != 200 or selected_status != 200:
             print(f"{RED}Gagal memuat data mata kuliah.{RESET}")
             return
+        _, registration = get_json(f"{READ}/7dc8250cfb0ce8cdf2fde9d39c0be1ce45dcf33d/", token)
+        editable = registration.get("registration_2_data", {}).get("course_selection") != "SUDAH"
         print_courses(f"MK tersedia tingkat {level}", available)
         print(f"\n{BOLD}Pilih:{RESET} [1] Tingkat 1  [2] Tingkat 2  [3] Tingkat 3  [4] Tingkat 4")
         print("       [p] Preview MK terpilih  [d 0] Detail MK nomor 0  [b] Kembali")
-        print(f"{DIM}Status lu SIAP REGISTRASI. Tambah/hapus dikunci sampai dosen wali membuka revisi.{RESET}")
+        if editable:
+            print(f"{GREEN}[a 0] Tambah MK nomor 0  [x 0] Hapus MK terpilih nomor 0{RESET}")
+        else:
+            print(f"{RED}{BOLD}WARNING: Lu sudah SIAP REGISTRASI. Tambah/hapus MK tidak bisa.{RESET}")
+            print(f"{DIM}Tambah/hapus hanya aktif sebelum Siap Registrasi.{RESET}")
         command = input("[KRS] > ").strip().lower()
         if command in {"b", "back", "q", ""}:
             return
@@ -114,8 +135,12 @@ def course_menu(token, profile):
             print(f"\n{BOLD}{course['subject_code']} — {course['subject_name']}{RESET}")
             print(json.dumps(course, ensure_ascii=False, indent=2))
             input("Enter untuk kembali...")
+        elif editable and command.startswith("a ") and command[2:].isdigit() and int(command[2:]) < len(available):
+            add_course(token, nim, available[int(command[2:])])
+        elif editable and command.startswith("x ") and command[2:].isdigit() and int(command[2:]) < len(selected):
+            delete_course(token, nim, selected[int(command[2:])])
         else:
-            print(f"{RED}Gunakan 1-4, p, d <nomor>, atau b.{RESET}")
+            print(f"{RED}Gunakan 1-4, p, d <nomor>, a <nomor>, x <nomor>, atau b.{RESET}")
 
 
 def status_menu(token, nim):

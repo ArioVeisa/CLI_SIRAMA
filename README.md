@@ -10,8 +10,13 @@ CLI ringan buat melihat alur validasi registrasi dan data KRS akun SIRAMA sendir
 - Lihat daftar mata kuliah per tingkat dalam tabel terminal.
 - Preview mata kuliah terpilih dan total SKS.
 - Buka halaman **Siap Registrasi** di browser.
+- Tambah atau hapus mata kuliah sebelum status **Siap Registrasi**.
 
-CLI ini tidak menjalankan aksi final **Siap Registrasi**, tambah MK, atau hapus MK. Lakukan perubahan KRS lewat UI SIRAMA.
+CLI tidak menjalankan aksi final **Siap Registrasi**. Aksi itu tetap dilakukan lewat UI SIRAMA.
+
+## Tampilan
+
+![Tabel mata kuliah dan status lock](assets/course-menu.png)
 
 ## Kebutuhan
 
@@ -77,6 +82,15 @@ p                Preview mata kuliah terpilih + total SKS
 d 0              Detail mata kuliah nomor 0
 b                Kembali ke menu utama
 ```
+
+Jika status belum **Siap Registrasi**, perintah tambahan muncul:
+
+```text
+a 0              Tambah mata kuliah tersedia nomor 0
+x 0              Hapus mata kuliah terpilih nomor 0
+```
+
+Setiap tambah/hapus meminta konfirmasi `y` sebelum request dikirim. Saat status sudah **Siap Registrasi**, CLI menampilkan warning dan menyembunyikan perintah edit.
 
 Menu `5` membuka:
 
